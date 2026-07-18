@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+
+metadata: 
+  name: controller-check
+  labels:
+    app: web-server-RC
+    tier: front-end-RC
+
+
+spec:
+  
+  #can copy and paste the pod manifest here - only the "replicas" are the extra thing
+  template:
+    metadata: 
+      name: nginx-RC-POD
+      labels:
+        app: nginx-app
+    
+    spec:
+      containers:
+      - name: nginx-check-pod
+        image: nginx:latest 
+
+  replicas: 4
+
+  selector:
+    matchLabels:
+      app: nginx-app
+

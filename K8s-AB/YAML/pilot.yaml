@@ -1,0 +1,27 @@
+---
+#general key value pair
+name: hari prasath
+designation: DevOps Engineer
+
+
+# A list/array of Student
+Student 1:
+- name: lewis hamilton
+- country: great britan
+- age: 41
+- team: Scuderia Ferrari
+
+# LIST OF Dictionaries
+
+Goats:
+  - Football:
+      leo messi
+      ronaldhino
+  - Tennis:
+      federer
+      novak djokovic
+      nadal
+  - F1:
+      schumacher
+      lewis hamilton
+      sebastian vettel

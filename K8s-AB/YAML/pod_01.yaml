@@ -1,0 +1,14 @@
+---
+
+#created in VS code after enabling the schema in the extension 
+apiVersion: v1
+kind: Pod
+metadata:
+  name: httpd-server
+  labels:
+    tier: frontend
+    server: httpd
+spec:
+  containers:
+    - name: https-server
+      image: httpd:latest

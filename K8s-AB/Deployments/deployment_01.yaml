@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: nginx-rc
+  labels:
+    tier: webserver
+
+
+spec:
+  selector:
+    matchLabels:
+      app: webserver
+      
+  replicas: 7 
+
+  # template for the pod that will be created by the ReplicaSet
+  template:
+    metadata:
+      name: nginx-pod
+      labels:
+        app: webserver
+    spec:
+       containers:
+         - name: nginx-container
+           image: httpd
