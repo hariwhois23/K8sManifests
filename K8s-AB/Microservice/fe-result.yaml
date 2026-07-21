@@ -1,0 +1,15 @@
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vote-result
+  labels:
+    app: result
+
+spec:
+  containers:
+    - name: result
+      image: dockersamples/examplevotingapp_result
+      ports:
+        - name: result 
+          containerPort: 80

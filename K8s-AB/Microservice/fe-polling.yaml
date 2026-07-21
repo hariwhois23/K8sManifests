@@ -1,0 +1,15 @@
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: voting-fe
+  labels:
+    app: vote
+
+spec:
+  containers:
+    - name: vote-container
+      image: dockersamples/examplevotingapp_vote
+      ports:
+        - name: vote 
+          containerPort: 80
