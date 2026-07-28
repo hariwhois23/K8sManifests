@@ -1,0 +1,29 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vote-result
+  labels:
+    app: result
+
+
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: result
+
+
+  template:
+    metadata:
+      name: vote-result
+      labels:
+        app: result
+    spec:
+      containers:
+        - name: result
+          image: dockersamples/examplevotingapp_result
+          ports:
+            - name: result 
+              containerPort: 80

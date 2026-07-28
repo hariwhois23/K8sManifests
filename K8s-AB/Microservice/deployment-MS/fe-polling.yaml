@@ -1,0 +1,28 @@
+---
+apiVersion: apps/v1 
+kind: Deployment
+metadata:
+  name: voting-fe
+  labels:
+    app: vote
+
+spec: 
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: vote
+
+  template: 
+    metadata:
+      name: voting-fe
+      labels:
+        app: vote
+
+    spec:
+      containers:
+        - name: vote-container
+          image: dockersamples/examplevotingapp_vote
+          ports:
+            - name: vote 
+              containerPort: 80
