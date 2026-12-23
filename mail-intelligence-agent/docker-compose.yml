@@ -1,0 +1,13 @@
+services:
+  mail-agent:
+    build: .
+    container_name: mail-intelligence
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    # If Ollama runs on the VPS host, Linux Docker can reach it via host-gateway.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Mail Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141c30;--muted:#9aa8c1;--line:#26334d;--text:#eef3ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui}
+main{max-width:1150px;margin:auto;padding:32px 20px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:27px;margin:0}p{color:var(--muted)}button{background:#6d8cff;color:white;border:0;border-radius:9px;padding:11px 16px;font-weight:650;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}.card,.email{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}
+.number{font-size:28px;font-weight:750}.muted{color:var(--muted)}.email{margin:12px 0}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pill{font-size:12px;padding:4px 9px;border-radius:30px;background:#26334d;color:#dce5ff}
+.urgent{background:#572b37;color:#ffc2cb}.high{background:#584326;color:#ffe0a6}
+.subject{font-size:17px;font-weight:700;margin:10px 0 4px}.summary{line-height:1.55}
+ul{color:#cbd6eb;padding-left:20px}.empty{padding:35px;text-align:center;color:var(--muted)}
+@media(max-width:650px){.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><div><h1>Mail Intelligence</h1><p>Your inbox, distilled to what matters.</p></div><button onclick="syncMail()">Sync inbox</button></header>
+<section class="stats">
+<div class="card"><div class="muted">Emails processed</div><div class="number" id="processed">—</div></div>
+<div class="card"><div class="muted">Urgent emails</div><div class="number" id="urgent">—</div></div>
+<div class="card"><div class="muted">Action items</div><div class="number" id="actions">—</div></div>
+</section>
+<div class="card" style="margin-bottom:24px"><div class="top"><h2 style="margin:0">Inbox briefing</h2><button onclick="makeBriefing()">Generate briefing</button></div><p id="briefing" style="white-space:pre-wrap;line-height:1.6">Generate a concise overview of your latest processed emails.</p></div>\n<div class="top"><h2>Important emails</h2><span class="muted" id="status">Loading…</span></div>
+<div id="emails"></div>
+</main>
+<script>
+async function load(){
+ const r=await fetch('/api/summary'); if(!r.ok){document.getElementById('status').textContent='Could not load data';return}
+ const d=await r.json(); document.getElementById('processed').textContent=d.stats.processed;
+ document.getElementById('urgent').textContent=d.stats.urgent;document.getElementById('actions').textContent=d.stats.actions;
+ const host=document.getElementById('emails');host.innerHTML='';
+ const important=d.emails.filter(e=>e.priority==='urgent'||e.priority==='high'||e.action_required);
+ if(!important.length){host.innerHTML='<div class="empty">No high-priority emails or action items found.</div>'}
+ for(const e of important){
+  const el=document.createElement('article');el.className='email';
+  const points=(()=>{try{return JSON.parse(e.key_points||'[]')}catch{return []}})();
+  el.innerHTML=`<div class="top"><span class="muted">${esc(e.sender||'Unknown sender')} · ${esc(e.received_at||'')}</span><span class="pill ${e.priority}">${esc(e.priority)}</span></div>
+  <div class="subject">${esc(e.subject||'(No subject)')}</div><div class="muted">${esc(e.category||'other')} ${e.action_required?'· Action required':''} ${e.deadline?'· Deadline: '+esc(e.deadline):''}</div>
+  <p class="summary">${esc(e.summary||'')}</p>${points.length?'<ul>'+points.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}`;
+  host.appendChild(el);
+ }
+ document.getElementById('status').textContent='Updated '+new Date().toLocaleTimeString();
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function makeBriefing(){
+ const el=document.getElementById('briefing');el.textContent='Generating briefing with your local model…';
+ try{const r=await fetch('/api/briefing');const d=await r.json();if(!r.ok)throw Error(d.detail||'Briefing failed');el.textContent=d.briefing}
+ catch(e){el.textContent=e.message}
+}
+async function syncMail(){const b=document.querySelector('button');b.disabled=true;b.textContent='Syncing…';
+ try{const r=await fetch('/api/sync',{method:'POST'});const d=await r.json();if(!r.ok)throw Error(d.detail||'Sync failed');await load();alert(`Sync complete. ${d.processed} new messages analyzed; ${d.skipped} already processed.`)}
+ catch(e){alert(e.message)}finally{b.disabled=false;b.textContent='Sync inbox'}}
+load();setInterval(load,60000);
+</script></body></html>
